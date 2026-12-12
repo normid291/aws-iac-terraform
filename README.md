@@ -216,16 +216,13 @@ no security groups beyond `default`, no instance beyond its terminated record,
 no database, no volumes, no elastic addresses, no bucket, no lock table, no
 instance role or profile, and both Terraform states empty.
 
-One artefact is left on purpose and is not Terraform's: RDS keeps a system
+One artefact appeared briefly and cleaned itself up: RDS showed a system
 snapshot, `rds:aws-iac-terraform-db-2026-12-12-05-39`, from the automated backup
-taken while the database existed. It expires on its own at the end of the one
-day retention window. To remove it sooner, which is a delete of stored data and
-therefore a decision for a human:
-
-```bash
-aws rds delete-db-snapshot --region eu-west-2 \
-  --db-snapshot-identifier "rds:aws-iac-terraform-db-2026-12-12-05-39"
-```
+taken while the database existed. Deleting the database removed the automated
+backups with it, so by the time a delete was attempted the snapshot was already
+gone: `DBSnapshotNotFound`. The account now reports zero automated, manual and
+shared snapshots of its own. Snapshots visible with `--include-public` belong to
+other AWS accounts and are none of our business.
 
 ## Tools
 
@@ -248,4 +245,4 @@ Read back from the account and the live endpoint on 11 and 12 December 2026.
 | Database security group | `sg-055f2a4d0fae9c89c` |
 | State bucket | `aws-iac-terraform-state-390866253808` |
 | Lock table | `aws-iac-terraform-state-lock` |
-| Teardown | Run on 12 December 2026, 34 resources removed, account read back clean apart from the expired-in-a-day RDS system snapshot |
+| Teardown | Run on 12 December 2026, 34 resources removed, account read back clean, no snapshots left |
