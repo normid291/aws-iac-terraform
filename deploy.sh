@@ -8,6 +8,9 @@ export AWS_MAX_ATTEMPTS=10
 
 cd "$(dirname "$0")"
 
+PATH="$HOME/.local/bin:$PATH"
+export PATH
+
 TERRAFORM="${TERRAFORM:-terraform}"
 REGION="${AWS_REGION:-eu-west-2}"
 PASSWORD_FILE="db-password.txt"

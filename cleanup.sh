@@ -13,6 +13,11 @@ export AWS_MAX_ATTEMPTS=10
 
 cd "$(dirname "$0")"
 
+# Terraform is often installed into a per user bin directory that a
+# non-login shell does not pick up. Add it rather than make the reader do it.
+PATH="$HOME/.local/bin:$PATH"
+export PATH
+
 TERRAFORM="${TERRAFORM:-terraform}"
 REGION="${AWS_REGION:-eu-west-2}"
 PROJECT="aws-iac-terraform"
@@ -33,6 +38,16 @@ for arg in "$@"; do
 done
 
 awsq() { aws "$@" --region "$REGION"; }
+
+# Check this before asking for confirmation. A teardown that stops at the first
+# terraform call after the user has typed the project name is worse than one
+# that refuses immediately.
+if ! command -v "$TERRAFORM" >/dev/null 2>&1; then
+  bad "terraform is not installed or not on PATH"
+  echo "     install 1.6 or later, or run with TERRAFORM=/path/to/terraform ./cleanup.sh"
+  exit 1
+fi
+ok "$("$TERRAFORM" version | head -1)"
 
 if [ "$ASSUME_YES" != "1" ]; then
   echo "This deletes the VPC, the web instance, the database, the state bucket"
