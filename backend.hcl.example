@@ -1,0 +1,7 @@
+# Remote state, filled in by ./bootstrap.sh after bootstrap/ has been applied.
+# Never commit the real file: it names an account specific bucket.
+bucket         = "aws-iac-terraform-state-ACCOUNT_ID"
+key            = "infrastructure/terraform.tfstate"
+region         = "eu-west-2"
+encrypt        = true
+dynamodb_table = "aws-iac-terraform-state-lock"

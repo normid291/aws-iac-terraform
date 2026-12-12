@@ -1,0 +1,17 @@
+# Never commit state, plans, or a password.
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+.terraform/
+.terraform.lock.hcl.bak
+backend.hcl
+terraform.tfvars
+db-password.txt
+deployment-info.txt
+.env
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
