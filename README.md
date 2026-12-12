@@ -8,6 +8,11 @@ not lose the infrastructure map.
 Built as Project 6 of an AWS engineering series, where the brief was to replace
 console clicking with version controlled modules and remote state.
 
+**Status:** applied, verified and torn down on 12 December 2026. Everything
+below was read back from the live account while it ran. `./bootstrap.sh` and
+`./deploy.sh` rebuild it from nothing; the README's record is the proof it
+worked, not a claim that it is still up.
+
 ## What it builds
 
 ```
@@ -205,6 +210,23 @@ instance role and profile. It exits nonzero if any of them still exist.
 
 `terraform destroy` on its own is not enough, which is the point of the script.
 
+Run on 12 December 2026. It reported every check passing, and the account was
+read back afterwards: no VPC, no subnets or route tables, no internet gateway,
+no security groups beyond `default`, no instance beyond its terminated record,
+no database, no volumes, no elastic addresses, no bucket, no lock table, no
+instance role or profile, and both Terraform states empty.
+
+One artefact is left on purpose and is not Terraform's: RDS keeps a system
+snapshot, `rds:aws-iac-terraform-db-2026-12-12-05-39`, from the automated backup
+taken while the database existed. It expires on its own at the end of the one
+day retention window. To remove it sooner, which is a delete of stored data and
+therefore a decision for a human:
+
+```bash
+aws rds delete-db-snapshot --region eu-west-2 \
+  --db-snapshot-identifier "rds:aws-iac-terraform-db-2026-12-12-05-39"
+```
+
 ## Tools
 
 Terraform 1.17.3, hashicorp/aws provider 6.75.0, hashicorp/random 3.9.1, AWS CLI
@@ -226,4 +248,4 @@ Read back from the account and the live endpoint on 11 and 12 December 2026.
 | Database security group | `sg-055f2a4d0fae9c89c` |
 | State bucket | `aws-iac-terraform-state-390866253808` |
 | Lock table | `aws-iac-terraform-state-lock` |
-| Teardown | Not yet run |
+| Teardown | Run on 12 December 2026, 34 resources removed, account read back clean apart from the expired-in-a-day RDS system snapshot |
